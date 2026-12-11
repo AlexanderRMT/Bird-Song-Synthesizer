@@ -9,12 +9,12 @@ const synthParams presets[] = {
         .length     = 5720,
         .amplitude  = 1740.0f,
     },
-    {   // 1: second species, fill in for M2
+    {   // 1: second species
         .swoopLow   = 3000.0f,
         .swoopHigh  = 3600.0f,
         .chirpStart = 4500.0f,
-        .chirpEnd   = 2500.0f,     // falling chirp
-        .length     = 4400,        // 100 ms
+        .chirpEnd   = 2500.0f,     
+        .length     = 4400,        
         .amplitude  = 1740.0f,
     },
 };
