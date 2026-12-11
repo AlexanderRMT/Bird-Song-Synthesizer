@@ -12,6 +12,7 @@ extern ADC_HandleTypeDef hadc1;
 
 
 void adcInit() {
+    ADC1->CR = (1UL << 31);
     ADC1->CR |= 1;
 }
 
