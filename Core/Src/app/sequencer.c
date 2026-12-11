@@ -17,6 +17,9 @@ static const soundProduced buttonMapping[6] = {
 static sequencerState currState = IDLE;
 static uint32_t copyTick = 0;
 
+static uint16_t stubSample(void) { return 2048; }  // DAC midpoint = silence
+
+
 void sequencerStep() {
     if (currState == PLAYING) {
         if (HAL_GetTick() - copyTick < MAX_BUTTON_TIME) {
@@ -29,7 +32,7 @@ void sequencerStep() {
     if (button == NONE) {
         return;
     }
-    startAudio(callbackFunction);
+    startAudio(stubSample);
     currState = PLAYING;
     copyTick = HAL_GetTick();
     // placeholder goes here for when DDS function is done to request from soundProduced

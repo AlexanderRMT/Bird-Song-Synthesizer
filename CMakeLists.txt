@@ -44,12 +44,17 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user sources here
+    Core/Src/drivers/audio_out.c
+    Core/Src/drivers/buttons.c
+    Core/Src/drivers/uart.c
+    Core/Src/app/sequencer.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
+    Core/Src/drivers
+    Core/Src/app
+    Core/Src/shared
 )
 
 # Add project symbols (macros)

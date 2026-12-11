@@ -1,6 +1,5 @@
 #include "buttons.h"
-#include "stm32l4r5xx.h"
-#include "stm32l4xx_hal_cortex.h"
+#include "stm32l4xx_hal.h"
 #include <stdint.h>
 #define QUEUE_SIZE 7
 
