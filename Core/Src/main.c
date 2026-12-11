@@ -22,6 +22,11 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "audio_out.h"
+#include "buttons.h"
+#include "uart.h"
+#include "sequencer.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -110,6 +115,10 @@ int main(void)
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
 
+  setupAudio();
+  activateButtons();
+  uartInit();
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -117,7 +126,7 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-
+    sequencerStep();
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */

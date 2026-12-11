@@ -17,7 +17,11 @@ static const soundProduced buttonMapping[6] = {
 static sequencerState currState = IDLE;
 static uint32_t copyTick = 0;
 
-static uint16_t stubSample(void) { return 2048; }  // DAC midpoint = silence
+static uint16_t stubSample(void) {
+    static uint16_t n = 0;
+    n = (n + 1) % 44;            // 44016 / 44 ≈ 1 kHz
+    return (n < 22) ? 2600 : 1500;
+}
 
 
 void sequencerStep() {
@@ -25,6 +29,7 @@ void sequencerStep() {
         if (HAL_GetTick() - copyTick < MAX_BUTTON_TIME) {
             return;
         } else {
+            stopAudio();
             currState = IDLE;
         }
     }
