@@ -42,21 +42,17 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
 )
 
-# Add sources to executable
+file(GLOB_RECURSE FIRMWARE_SOURCES CONFIGURE_DEPENDS Firmware/*.c)
+
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    Core/Src/drivers/audio_out.c
-    Core/Src/drivers/buttons.c
-    Core/Src/drivers/uart.c
-    Core/Src/app/sequencer.c
+    ${FIRMWARE_SOURCES}
 )
 
-# Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    Core/Src/drivers
-    Core/Src/app
-    Core/Src/shared
+    Firmware/drivers
+    Firmware/app
+    Firmware/shared
 )
-
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
