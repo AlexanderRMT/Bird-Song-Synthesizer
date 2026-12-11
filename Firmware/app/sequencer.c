@@ -2,6 +2,7 @@
 #include "buttons.h"
 #include "audio_out.h"
 #include "params.h"
+#include "synth.h"
 #include "stm32l4xx_hal.h"
 
 typedef enum {
@@ -17,13 +18,6 @@ static const soundProduced buttonMapping[6] = {
 static sequencerState currState = IDLE;
 static uint32_t copyTick = 0;
 
-static uint16_t stubSample(void) {
-    static uint16_t n = 0;
-    n = (n + 1) % 44;            // 44016 / 44 ≈ 1 kHz
-    return (n < 22) ? 2600 : 1500;
-}
-
-
 void sequencerStep() {
     if (currState == PLAYING) {
         if (HAL_GetTick() - copyTick < MAX_BUTTON_TIME) {
@@ -37,7 +31,8 @@ void sequencerStep() {
     if (button == NONE) {
         return;
     }
-    startAudio(stubSample);
+    synthStart(SILENCE);
+    startAudio(synthNextSample);
     currState = PLAYING;
     copyTick = HAL_GetTick();
     // placeholder goes here for when DDS function is done to request from soundProduced

@@ -26,6 +26,7 @@
 #include "buttons.h"
 #include "uart.h"
 #include "sequencer.h"
+#include "synth.h"
 
 /* USER CODE END Includes */
 
@@ -114,7 +115,7 @@ int main(void)
   MX_DAC1_Init();
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
-
+  synthInit();
   setupAudio();
   activateButtons();
   uartInit();
