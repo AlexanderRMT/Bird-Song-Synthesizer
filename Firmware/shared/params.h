@@ -15,6 +15,7 @@ typedef enum {
 } soundProduced;
 
 typedef struct {
+    const char *name;  // shown on the display (A-Z, 0-9, space % / : -)
     float swoopLow;    // 1740 Hz
     float swoopHigh;   // 2000 Hz
     float chirpStart;  // 2000 Hz
@@ -22,6 +23,35 @@ typedef struct {
     uint32_t length;   // 5720 samples (130 ms)
     float amplitude;   // A
 } synthParams;
+
+// One entry per knob-adjustable parameter. paramTable holds the name, unit and
+// range of each; use it for the pot scaling, the CLI set limits and the display
+// bars so all three always agree.
+typedef enum {
+    PARAM_SWOOP_LOW,
+    PARAM_SWOOP_HIGH,
+    PARAM_CHIRP_START,
+    PARAM_CHIRP_END,
+    PARAM_LENGTH,
+    PARAM_AMPLITUDE,
+    NUM_PARAMS
+} paramId;
+
+typedef struct {
+    const char *name;   // display label (A-Z, 0-9, space % / : -)
+    const char *unit;   // appended to the value, "" for none
+    float min;
+    float max;
+} paramInfo;
+
+extern const paramInfo paramTable[NUM_PARAMS];
+
+#define PARAMS_PER_PAGE 2
+#define NUM_PAGES       ((NUM_PARAMS + PARAMS_PER_PAGE - 1) / PARAMS_PER_PAGE)
+extern volatile uint8_t currPage;            // knob page: which params the pots control
+
+float paramGet(paramId id);
+void  paramSet(paramId id, float value);     // clamps to paramTable[id].min..max
 
 extern volatile synthParams params;          // the live settings
 extern const synthParams presets[];          // built-in species

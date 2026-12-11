@@ -28,6 +28,7 @@
 #include "sequencer.h"
 #include "synth.h"
 #include "ssd1309.h"
+#include "ui.h"
 
 /* USER CODE END Includes */
 
@@ -133,6 +134,12 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     sequencerStep();
+
+    static uint32_t lastUiTick = 0;
+    if (HAL_GetTick() - lastUiTick >= UI_REFRESH_MS) {
+      lastUiTick = HAL_GetTick();
+      uiDraw();
+    }
   }
   /* USER CODE END 3 */
 }

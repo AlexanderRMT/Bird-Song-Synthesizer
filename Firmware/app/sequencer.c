@@ -30,6 +30,10 @@ static const soundProduced cardinalSong[] = {
 
 static sequencerState currState = IDLE;
 
+bool sequencerIsPlayingSong(void) {
+    return currState == MODE_SONG;
+}
+
 void sequencerStep() {
 
     if (currState == MODE_SONG) {
@@ -66,6 +70,10 @@ void sequencerStep() {
     }
     if (button == FIVE) {
         loadPreset((currPreset + 1) % numPresets);
+        return;
+    }
+    if (button == SIX) {
+        currPage = (currPage + 1) % NUM_PAGES;
         return;
     }
     synthStart(buttonMapping[button]);
