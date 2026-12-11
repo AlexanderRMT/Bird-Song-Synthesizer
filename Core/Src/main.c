@@ -29,6 +29,8 @@
 #include "synth.h"
 #include "ssd1309.h"
 #include "ui.h"
+#include "adc_in.h"
+#include "pots.h"
 
 /* USER CODE END Includes */
 
@@ -117,6 +119,7 @@ int main(void)
   MX_DAC1_Init();
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
+  adcInit();
   ssd1309Init();
   loadPreset(0);
   synthInit();
@@ -134,6 +137,7 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     sequencerStep();
+    potsStep();
 
     static uint32_t lastUiTick = 0;
     if (HAL_GetTick() - lastUiTick >= UI_REFRESH_MS) {
