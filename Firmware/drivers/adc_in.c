@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #define bufferLen 1024
+
 static volatile bool FIRST_HALF = false;
 static volatile bool SECOND_HALF = false;
 static uint16_t DMABuffer[bufferLen];
@@ -12,7 +13,6 @@ extern ADC_HandleTypeDef hadc1;
 
 
 void adcInit() {
-    ADC1->CR = (1UL << 31);
     ADC1->CR |= 1;
 }
 
