@@ -1,14 +1,18 @@
 #include "params.h"
 
+// Northern Cardinal (Cornell). Also the starting point of the custom preset.
+#define CARDINAL_VALUES             \
+        .swoopLow   = 1740.0f,      \
+        .swoopHigh  = 2000.0f,      \
+        .chirpStart = 2000.0f,      \
+        .chirpEnd   = 7000.0f,      \
+        .length     = 5720,         \
+        .amplitude  = 1740.0f
+
 const synthParams presets[] = {
     {   // 0: Northern Cardinal (Cornell)
-        .name       = "CARDINAL",
-        .swoopLow   = 1740.0f,
-        .swoopHigh  = 2000.0f,
-        .chirpStart = 2000.0f,
-        .chirpEnd   = 7000.0f,
-        .length     = 5720,
-        .amplitude  = 1740.0f,
+        .name = "CARDINAL",
+        CARDINAL_VALUES,
     },
     {   // 1: second species
         .name       = "SPECIES 2",
@@ -18,6 +22,11 @@ const synthParams presets[] = {
         .chirpEnd   = 2500.0f,     
         .length     = 4400,        
         .amplitude  = 1740.0f,
+    },
+    {   // last: the editable preset. Only its name is read from here; its
+        // values live in customParams below, which starts as the cardinal.
+        .name = "CUSTOM",
+        CARDINAL_VALUES,
     },
 };
 
@@ -33,15 +42,28 @@ const paramInfo paramTable[NUM_PARAMS] = {
 volatile uint8_t currPage = 0;
 
 const uint8_t numPresets = sizeof(presets) / sizeof(presets[0]);
+const uint8_t customPresetIndex = sizeof(presets) / sizeof(presets[0]) - 1U;
+
+// The custom preset's current values. Kept separately from params so edits
+// survive switching to another preset and back.
+static synthParams customParams = {
+    .name = "CUSTOM",
+    CARDINAL_VALUES,
+};
 
 volatile synthParams params;
 volatile uint8_t currPreset = 0;
 void loadPreset(uint8_t index)
 {
     if (index < numPresets) {
-        params = presets[index];
+        params = (index == customPresetIndex) ? customParams : presets[index];
         currPreset = index;
     }
+}
+
+bool presetIsEditable(uint8_t index)
+{
+    return index == customPresetIndex;
 }
 
 float paramGet(paramId id)
@@ -57,10 +79,10 @@ float paramGet(paramId id)
     }
 }
 
-void paramSet(paramId id, float value)
+bool paramSet(paramId id, float value)
 {
-    if (id >= NUM_PARAMS) {
-        return;
+    if (id >= NUM_PARAMS || !presetIsEditable(currPreset)) {
+        return false;
     }
     if (value < paramTable[id].min) value = paramTable[id].min;
     if (value > paramTable[id].max) value = paramTable[id].max;
@@ -74,4 +96,6 @@ void paramSet(paramId id, float value)
         case PARAM_AMPLITUDE:   params.amplitude  = value; break;
         default: break;
     }
+    customParams = params;
+    return true;
 }

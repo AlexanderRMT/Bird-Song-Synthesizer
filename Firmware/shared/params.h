@@ -1,6 +1,7 @@
 #ifndef __PARAMS_H
 #define __PARAMS_H
 #include <stdint.h>
+#include <stdbool.h>
 
 #define frequencyUpdate 44016
 
@@ -51,11 +52,16 @@ extern const paramInfo paramTable[NUM_PARAMS];
 extern volatile uint8_t currPage;            // knob page: which params the pots control
 
 float paramGet(paramId id);
-void  paramSet(paramId id, float value);     // clamps to paramTable[id].min..max
+// Clamps to paramTable[id].min..max. Only the custom preset can be changed:
+// returns false and changes nothing while any other preset is loaded.
+bool  paramSet(paramId id, float value);
 
 extern volatile synthParams params;          // the live settings
-extern const synthParams presets[];          // built-in species
+extern const synthParams presets[];          // built-in species, then CUSTOM last
 extern const uint8_t numPresets;
+extern const uint8_t customPresetIndex;      // the one editable preset; starts as the cardinal
+                                             // (read its live values with paramGet, not presets[])
+bool presetIsEditable(uint8_t index);
 extern volatile uint8_t currPreset;
 
 void loadPreset(uint8_t index);

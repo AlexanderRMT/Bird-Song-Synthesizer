@@ -31,6 +31,7 @@
 #include "ui.h"
 #include "adc_in.h"
 #include "pots.h"
+#include "cli.h"
 
 /* USER CODE END Includes */
 
@@ -126,6 +127,7 @@ int main(void)
   setupAudio();
   activateButtons();
   uartInit();
+  cliInit();
 
   /* USER CODE END 2 */
 
@@ -138,6 +140,7 @@ int main(void)
     /* USER CODE BEGIN 3 */
     sequencerStep();
     potsStep();
+    cliStep();
 
     static uint32_t lastUiTick = 0;
     if (HAL_GetTick() - lastUiTick >= UI_REFRESH_MS) {
