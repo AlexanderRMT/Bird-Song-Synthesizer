@@ -7,7 +7,8 @@
 
 typedef enum {
     IDLE,
-    PLAYING,
+    MODE_SINGLE,
+    MODE_SONG,
 } sequencerState;
 
 static const soundProduced buttonMapping[6] = {
@@ -15,12 +16,37 @@ static const soundProduced buttonMapping[6] = {
     [FOUR] = SWOOP2, [FIVE] = SWOOP3, [SIX] = SILENCE,
 };
 
+static uint16_t songIndex;
+
+static const soundProduced cardinalSong[] = {
+    SWOOP1, CHIRP1, SILENCE,
+    SWOOP1, CHIRP1, SILENCE,
+    SWOOP1, CHIRP1, SILENCE,
+    SWOOP1, CHIRP1, SILENCE,
+    SWOOP1, CHIRP1, SILENCE,
+    SWOOP1, CHIRP1, SILENCE,
+};
+#define SONG_LENGTH (sizeof(cardinalSong) / sizeof(cardinalSong[0]))
+
 static sequencerState currState = IDLE;
-static uint32_t copyTick = 0;
 
 void sequencerStep() {
-    if (currState == PLAYING) {
-        if (HAL_GetTick() - copyTick < MAX_BUTTON_TIME) {
+
+    if (currState == MODE_SONG) {
+        if (synthBusy()) {
+            return;
+        }
+        songIndex += 1;
+        if (songIndex == SONG_LENGTH){
+            stopAudio();
+            currState = IDLE;
+            return;
+        }
+        synthStart(cardinalSong[songIndex]);
+        return;
+    }
+    if (currState == MODE_SINGLE) {
+        if (synthBusy()) {
             return;
         } else {
             stopAudio();
@@ -31,9 +57,14 @@ void sequencerStep() {
     if (button == NONE) {
         return;
     }
+    if (button == FOUR) {
+        songIndex = 0;
+        currState = MODE_SONG;
+        synthStart(cardinalSong[songIndex]);
+        startAudio(synthNextSample);
+        return;
+    }
     synthStart(buttonMapping[button]);
     startAudio(synthNextSample);
-    currState = PLAYING;
-    copyTick = HAL_GetTick();
-    // placeholder goes here for when DDS function is done to request from soundProduced
+    currState = MODE_SINGLE;
 }

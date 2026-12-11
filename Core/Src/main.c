@@ -93,7 +93,7 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-k  HAL_Init();
+  HAL_Init();
 
   /* USER CODE BEGIN Init */
 

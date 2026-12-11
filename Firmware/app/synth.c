@@ -6,7 +6,7 @@
 #define PI_F 3.14159265358979323846f
 #define SINE_TABLE_SIZE 256
 
-static float A = 1740;
+static float A = 800;
 
 static float sineTable[SINE_TABLE_SIZE];
 static volatile uint32_t phase;
