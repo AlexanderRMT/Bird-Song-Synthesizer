@@ -1,5 +1,6 @@
 #ifndef __BUTTONS_H
 #define __BUTTONS_H
+#include <stdbool.h>
 
 typedef enum {
     ONE,
@@ -12,7 +13,8 @@ typedef enum {
 } buttonReturned;
 
 void activateButtons();
-buttonReturned getButton(); 
+buttonReturned getButton();
+bool buttonHeld(buttonReturned b);
 
 
 

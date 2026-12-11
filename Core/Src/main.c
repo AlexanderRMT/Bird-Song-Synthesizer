@@ -139,7 +139,9 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     sequencerStep();
-    potsStep();
+    if (!sequencerIsRecording()) {
+      potsStep();
+    }
     cliStep();
 
     static uint32_t lastUiTick = 0;

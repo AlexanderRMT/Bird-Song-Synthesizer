@@ -6,5 +6,7 @@
 
 void sequencerStep();
 bool sequencerIsPlayingSong(void);
+bool sequencerIsRecording(void);
+bool sequencerIsParroting(void);
 
 #endif /* __SEQUENCER_H */

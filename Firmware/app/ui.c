@@ -106,7 +106,9 @@ void uiDraw(void) {
 
     // Title and mode
     drawText(0, 0, presets[currPreset].name, 2);
-    const char *mode = sequencerIsPlayingSong() ? "SEQ" : "PLAY";
+    const char *mode = sequencerIsRecording()   ? "REC"
+                     : sequencerIsParroting()   ? "PARROT"
+                     : sequencerIsPlayingSong() ? "SEQ" : "PLAY";
     drawText(OLED_WIDTH - textWidth(mode, 1), 0, mode, 1);
 
     // Busy dot while a sound is playing

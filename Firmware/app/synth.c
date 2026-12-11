@@ -89,3 +89,63 @@ uint16_t synthNextSample(void)
     }
     return 2048 + current.amplitude * envelope(n) * sineTable[phase >> 24];
 }
+
+#define LOOP_GAP_SAMPLES (frequencyUpdate * 2 / 5)
+#define FREQ_GLIDE 0.02f
+#define AMP_GLIDE  0.005f
+#define AMP_SNAP   0.01f
+
+static const birdTuple *tupleList;
+static volatile uint16_t tupleCount;
+static volatile uint16_t tupleIndex;
+static volatile uint32_t tupleLeft;
+static float tupleFreq;
+static float tupleAmp;
+static float tupleScale;
+
+void synthStartTuples(const birdTuple *tuples, uint16_t count)
+{
+    tupleList  = tuples;
+    tupleCount = count;
+    tupleIndex = 0;
+    tupleLeft  = (count > 0) ? tuples[0].length : LOOP_GAP_SAMPLES;
+    tupleFreq  = (count > 0) ? tuples[0].freq : 0.0f;
+    tupleAmp   = 0.0f;
+    tupleScale = params.amplitude;
+    phase      = 0;
+}
+
+uint16_t synthTupleSample(void)
+{
+    float targetAmp = 0.0f;
+    float targetFreq = tupleFreq;
+    if (tupleIndex < tupleCount) {
+        const birdTuple *t = &tupleList[tupleIndex];
+        if (t->freq > 0.0f) {
+            targetFreq = t->freq;
+            targetAmp = t->amp;
+        }
+    }
+
+    tupleAmp += (targetAmp - tupleAmp) * AMP_GLIDE;
+    if (tupleAmp < AMP_SNAP) {
+        tupleFreq = targetFreq;
+    } else {
+        tupleFreq += (targetFreq - tupleFreq) * FREQ_GLIDE;
+    }
+
+    if (--tupleLeft == 0) {
+        tupleIndex++;
+        if (tupleIndex == tupleCount) {
+            tupleLeft = LOOP_GAP_SAMPLES;
+        } else {
+            if (tupleIndex > tupleCount) {
+                tupleIndex = 0;
+            }
+            tupleLeft = tupleList[tupleIndex].length;
+        }
+    }
+
+    phase += freqToInc(tupleFreq);
+    return 2048 + tupleScale * tupleAmp * sineTable[phase >> 24];
+}

@@ -16,6 +16,12 @@ typedef enum {
 } soundProduced;
 
 typedef struct {
+    float    freq;
+    float    amp;
+    uint32_t length;
+} birdTuple;
+
+typedef struct {
     const char *name;  // shown on the display (A-Z, 0-9, space % / : -)
     float swoopLow;    // 1740 Hz
     float swoopHigh;   // 2000 Hz

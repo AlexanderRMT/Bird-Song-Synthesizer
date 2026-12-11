@@ -97,6 +97,13 @@ void activateButtons() {
     NVIC_EnableIRQ(EXTI15_10_IRQn);
 }
 
+bool buttonHeld(buttonReturned b) {
+    if (b >= NONE) {
+        return false;
+    }
+    return allButtons[b].state == PRESSED;
+}
+
 buttonReturned getButton() {
     if (head == tail) {
         return NONE;

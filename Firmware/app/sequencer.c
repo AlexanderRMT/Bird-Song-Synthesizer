@@ -1,7 +1,9 @@
 #include "sequencer.h"
 #include "buttons.h"
 #include "audio_out.h"
+#include "adc_in.h"
 #include "params.h"
+#include "pitch.h"
 #include "synth.h"
 #include "stm32l4xx_hal.h"
 
@@ -9,6 +11,8 @@ typedef enum {
     IDLE,
     MODE_SINGLE,
     MODE_SONG,
+    MODE_RECORD,
+    MODE_PARROT,
 } sequencerState;
 
 static const soundProduced buttonMapping[6] = {
@@ -28,14 +32,83 @@ static const soundProduced cardinalSong[] = {
 };
 #define SONG_LENGTH (sizeof(cardinalSong) / sizeof(cardinalSong[0]))
 
+#define RELEASE_MS 30U
+#define MAX_TUPLES 128U
+
+static birdTuple parrotTuples[MAX_TUPLES];
+static uint32_t lastHeldTick;
+
 static sequencerState currState = IDLE;
 
 bool sequencerIsPlayingSong(void) {
     return currState == MODE_SONG;
 }
 
+bool sequencerIsRecording(void) {
+    return currState == MODE_RECORD;
+}
+
+bool sequencerIsParroting(void) {
+    return currState == MODE_PARROT;
+}
+
+static uint16_t silentSample(void) {
+    return 2048;
+}
+
+static void startRecording(void) {
+    stopAudio();
+    pitchReset();
+    startListen();
+    startAudio(silentSample);
+    lastHeldTick = HAL_GetTick();
+    currState = MODE_RECORD;
+}
+
+static void recordStep(void) {
+    uint16_t *block;
+    while ((block = getHalf()) != NULL) {
+        pitchProcessBlock(block, MIC_BLOCK_LEN);
+    }
+
+    uint32_t now = HAL_GetTick();
+    if (buttonHeld(THREE)) {
+        lastHeldTick = now;
+    }
+    if (now - lastHeldTick < RELEASE_MS && !pitchFull()) {
+        return;
+    }
+
+    stopListen();
+    stopAudio();
+    uint16_t count = pitchFinish(parrotTuples, MAX_TUPLES);
+    if (count == 0) {
+        currState = IDLE;
+        return;
+    }
+    synthStartTuples(parrotTuples, count);
+    startAudio(synthTupleSample);
+    currState = MODE_PARROT;
+}
+
 void sequencerStep() {
 
+    if (currState == MODE_RECORD) {
+        recordStep();
+        return;
+    }
+    if (currState == MODE_PARROT) {
+        buttonReturned button = getButton();
+        if (button == NONE) {
+            return;
+        }
+        stopAudio();
+        currState = IDLE;
+        if (button == THREE) {
+            startRecording();
+        }
+        return;
+    }
     if (currState == MODE_SONG) {
         if (synthBusy()) {
             return;
@@ -59,6 +132,10 @@ void sequencerStep() {
     }
     buttonReturned button = getButton();
     if (button == NONE) {
+        return;
+    }
+    if (button == THREE) {
+        startRecording();
         return;
     }
     if (button == FOUR) {
