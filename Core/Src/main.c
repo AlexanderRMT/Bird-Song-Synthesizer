@@ -27,6 +27,7 @@
 #include "uart.h"
 #include "sequencer.h"
 #include "synth.h"
+#include "ssd1309.h"
 
 /* USER CODE END Includes */
 
@@ -115,6 +116,7 @@ int main(void)
   MX_DAC1_Init();
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
+  ssd1309Init();
   loadPreset(0);
   synthInit();
   setupAudio();
