@@ -64,6 +64,10 @@ void sequencerStep() {
         startAudio(synthNextSample);
         return;
     }
+    if (button == FIVE) {
+        loadPreset((currPreset + 1) % numPresets);
+        return;
+    }
     synthStart(buttonMapping[button]);
     startAudio(synthNextSample);
     currState = MODE_SINGLE;
