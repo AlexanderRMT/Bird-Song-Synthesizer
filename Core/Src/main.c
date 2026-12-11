@@ -22,6 +22,12 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "audio_out.h"
+#include "buttons.h"
+#include "uart.h"
+#include "sequencer.h"
+#include "synth.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -87,7 +93,7 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+k  HAL_Init();
 
   /* USER CODE BEGIN Init */
 
@@ -109,6 +115,10 @@ int main(void)
   MX_DAC1_Init();
   MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
+  synthInit();
+  setupAudio();
+  activateButtons();
+  uartInit();
 
   /* USER CODE END 2 */
 
@@ -117,7 +127,7 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-
+    sequencerStep();
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
