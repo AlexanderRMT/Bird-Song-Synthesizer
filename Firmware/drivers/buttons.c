@@ -17,12 +17,12 @@ typedef struct {
 } Button;
 
 volatile Button allButtons[6] = {
-    {IDLE, 0, 2, GPIOD},
-    {IDLE, 0, 8, GPIOC},
-    {IDLE, 0, 9, GPIOC},
-    {IDLE, 0, 10, GPIOC},
-    {IDLE, 0, 11, GPIOC},
-    {IDLE, 0, 12, GPIOC}
+    {IDLE, 0, 8,  GPIOC},   // ONE   = button 1 (PC8)
+    {IDLE, 0, 9,  GPIOC},   // TWO   = button 2 (PC9)
+    {IDLE, 0, 10, GPIOC},   // THREE = button 3 (PC10)
+    {IDLE, 0, 11, GPIOC},   // FOUR  = button 4 (PC11)
+    {IDLE, 0, 12, GPIOC},   // FIVE  = button 5 (PC12)
+    {IDLE, 0, 2,  GPIOD}    // SIX   = button 6 (PD2)
 };
 
 static volatile buttonReturned buffer[QUEUE_SIZE];
@@ -55,19 +55,19 @@ void addToBuffer(uint8_t position, buttonReturned i) {
     head = nextHead;
 }
 
-void EXTI2_IRQHandler() {
+void EXTI2_IRQHandler() {               // PD2
+    buttonRequestHelper(&allButtons[5]);
+}
+
+void EXTI9_5_IRQHandler() {             // PC8, PC9
     buttonRequestHelper(&allButtons[0]);
-}
-
-void EXTI9_5_IRQHandler() {
     buttonRequestHelper(&allButtons[1]);
-    buttonRequestHelper(&allButtons[2]);
 }
 
-void EXTI15_10_IRQHandler () {
+void EXTI15_10_IRQHandler() {           // PC10, PC11, PC12
+    buttonRequestHelper(&allButtons[2]);
     buttonRequestHelper(&allButtons[3]);
     buttonRequestHelper(&allButtons[4]);
-    buttonRequestHelper(&allButtons[5]);
 }
 
 void HAL_SYSTICK_Callback() {

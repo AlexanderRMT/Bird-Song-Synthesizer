@@ -11,7 +11,7 @@ typedef enum {
 } sequencerState;
 
 static const soundProduced buttonMapping[6] = {
-    [ONE] = CHIRP1, [TWO] = CHIRP2, [THREE] = SWOOP1,
+    [ONE] = SWOOP1, [TWO] = CHIRP1, [THREE] = CHIRP2,
     [FOUR] = SWOOP2, [FIVE] = SWOOP3, [SIX] = SILENCE,
 };
 
@@ -31,7 +31,7 @@ void sequencerStep() {
     if (button == NONE) {
         return;
     }
-    synthStart(SILENCE);
+    synthStart(buttonMapping[button]);
     startAudio(synthNextSample);
     currState = PLAYING;
     copyTick = HAL_GetTick();

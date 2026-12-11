@@ -1,6 +1,8 @@
 #include "params.h"
 #include "math.h"
 
+
+#define PHASE_PER_HZ (4294967296.0f / frequencyUpdate)   // ≈ 97,578
 #define PI_F 3.14159265358979323846f
 #define SINE_TABLE_SIZE 256
 
@@ -31,15 +33,15 @@ uint8_t synthBusy(void)
     return active;
 }
 
-// static float swoopFreq(uint32_t sample) 
-// {
+static float swoopFreq(uint32_t sample) 
+{
+    return 1740 + 260 * sineTable[128 * sample / 5720];
+}
 
-// }
-
-// static float chirpFreq(uint32_t sample) 
-// {
-
-// }
+static float chirpFreq(uint32_t sample) 
+{
+    return 1.53e-4f * sample * sample + 2000;
+}
 
 static float envelope(uint32_t sample) // ramps sound up to prevent popping sound
 {
@@ -52,7 +54,6 @@ static float envelope(uint32_t sample) // ramps sound up to prevent popping soun
     return 1.0f;
 }
 
-#define PHASE_PER_HZ (4294967296.0f / frequencyUpdate)   // ≈ 97,578
 
 static uint32_t freqToInc(float f)
 {
@@ -64,10 +65,21 @@ uint16_t synthNextSample(void)
     if (!active) {
         return 2048;
     }
-    phase += freqToInc(2000.0f);
+    switch (currentSound) {
+        case CHIRP1:
+            phase += freqToInc(chirpFreq(n));
+            break;
+        
+        case SWOOP1:
+            phase += freqToInc(swoopFreq(n));
+            break;
+    }
     n += 1;
     if (n == 5720) {
         active = 0;
+    }
+    if (currentSound == SILENCE) {
+        return 2048;
     }
     return 2048 + A * envelope(n) * sineTable[phase >> 24];
 }
